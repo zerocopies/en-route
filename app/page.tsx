@@ -8,6 +8,7 @@ import { getInspections, seedIfEmpty } from '@/lib/db';
 import { startAutoSync } from '@/lib/sync';
 import { clearSession, getSession, type Session } from '@/lib/auth';
 import { countDefects, formatDate, formatTime } from '@/lib/format';
+import { APP_VERSION } from '@/lib/version';
 import type { Inspection } from '@/lib/types';
 
 type FleetState = {
@@ -114,7 +115,7 @@ export default function Dashboard() {
             {session.name} {'\u00b7'} Sign out
           </button>
         ) : (
-          <span className="t-caption t-num">{formatDate(new Date().toISOString())}</span>
+          <span className="t-caption t-num">v{APP_VERSION} · {formatDate(new Date().toISOString())}</span>
         )}
       </header>
 

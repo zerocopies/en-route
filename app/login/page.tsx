@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { SEED_DRIVERS, setSession, verifyDriver } from '@/lib/auth';
+import { APP_VERSION } from '@/lib/version';
 
 export default function Login() {
   const router = useRouter();

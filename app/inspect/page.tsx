@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { ALL_ITEMS, CHECKLIST } from '@/lib/checklist';
 import { getVehicles, putInspection, seedIfEmpty } from '@/lib/db';
-import { compressPhoto } from '@/lib/photo';
+import TriStateControl from '@/components/TriStateControl';
 import { getSession } from '@/lib/auth';
 import type { Inspection, InspectionItem, ItemStatus, Severity, Vehicle } from '@/lib/types';
 
@@ -22,7 +22,6 @@ export default function Inspect() {
   const [items, setItems] = useState<Record<string, InspectionItem>>({});
   const [phase, setPhase] = useState<'details' | 'checklist'>('details');
   const [openSection, setOpenSection] = useState<string | null>(CHECKLIST[0]?.id ?? null);
-  const [photoError, setPhotoError] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -60,17 +59,6 @@ export default function Inspect() {
       ...prev,
       [itemId]: { ...prev[itemId], itemId, status: 'defect' as const, ...patch },
     }));
-  }
-
-  async function addPhoto(itemId: string, file: File | undefined) {
-    if (!file) return;
-    try {
-      const dataUrl = await compressPhoto(file);
-      setDefectField(itemId, { photoData: dataUrl });
-      setPhotoError(null);
-    } catch {
-      setPhotoError('Could not read that photo. Try again.');
-    }
   }
 
   function startChecklist() {
@@ -197,6 +185,7 @@ export default function Inspect() {
           return (
             <section key={section.id} className="card" style={{ overflow: 'hidden' }}>
               <button
+                type="button"
                 className="row-between"
                 style={{ width: '100%', padding: '15px 18px', textAlign: 'left' }}
                 onClick={() => setOpenSection(open ? null : section.id)}
@@ -232,93 +221,12 @@ export default function Inspect() {
                     const state = items[item.id];
                     return (
                       <div key={item.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
-                        <div className="row-between">
-                          <span className="t-body" style={{ flex: 1, minWidth: 0 }}>
-                            {item.label}
-                          </span>
-                          <span className="tri" role="group" aria-label={item.label}>
-                            <button
-                              className={state?.status === 'ok' ? 'on-ok' : ''}
-                              onClick={() => setStatus(item.id, 'ok')}
-                            >
-                              OK
-                            </button>
-                            <button
-                              className={state?.status === 'defect' ? 'on-defect' : ''}
-                              onClick={() => setStatus(item.id, 'defect')}
-                            >
-                              Defect
-                            </button>
-                            <button
-                              className={state?.status === 'na' ? 'on-na' : ''}
-                              onClick={() => setStatus(item.id, 'na')}
-                            >
-                              N/A
-                            </button>
-                          </span>
-                        </div>
-
-                        {state?.status === 'defect' && (
-                          <div className="defect-panel">
-                            <input
-                              className="input"
-                              placeholder="Describe the deficiency"
-                              value={state.note ?? ''}
-                              onChange={(e) => setDefectField(item.id, { note: e.target.value })}
-                            />
-                            <div className="sev" role="group" aria-label="Severity">
-                              <button
-                                className={state.severity === 'minor' ? 'on-minor' : ''}
-                                onClick={() => setDefectField(item.id, { severity: 'minor' as Severity })}
-                              >
-                                Minor
-                              </button>
-                              <button
-                                className={state.severity === 'serious' ? 'on-serious' : ''}
-                                onClick={() => setDefectField(item.id, { severity: 'serious' as Severity })}
-                              >
-                                Serious
-                              </button>
-                            </div>
-                            {state.severity === 'serious' && state.repaired && (
-                              <input
-                                className="input"
-                                placeholder="Repairs certified by (name)"
-                                value={state.repairCertifiedBy ?? ''}
-                                onChange={(e) => setDefectField(item.id, { repairCertifiedBy: e.target.value })}
-                              />
-                            )}
-                            <div className="row" style={{ gap: 10 }}>
-                              <label className="chip chip-neutral" style={{ cursor: 'pointer' }}>
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  capture="environment"
-                                  hidden
-                                  onChange={(e) => {
-                                    void addPhoto(item.id, e.target.files?.[0]);
-                                    e.target.value = '';
-                                  }}
-                                />
-                                {state.photoData ? 'Retake photo' : 'Add photo'}
-                              </label>
-                              {state.photoData && (
-                                <img
-                                  src={state.photoData}
-                                  alt={`Defect on ${item.label}`}
-                                  style={{
-                                    width: 44,
-                                    height: 44,
-                                    objectFit: 'cover',
-                                    borderRadius: 8,
-                                    border: '1px solid var(--line-strong)',
-                                  }}
-                                />
-                              )}
-                            </div>
-                            {photoError && <p className="t-caption" style={{ color: 'var(--bad)' }}>{photoError}</p>}
-                          </div>
-                        )}
+                        <TriStateControl
+                          label={item.label}
+                          item={state}
+                          onStatus={(status) => setStatus(item.id, status)}
+                          onPatch={(patch) => setDefectField(item.id, patch)}
+                        />
                       </div>
                     );
                   })}
