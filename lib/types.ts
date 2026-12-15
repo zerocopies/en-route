@@ -27,6 +27,7 @@ export type Inspection = {
   items: InspectionItem[];
   signedAt?: string;
   status: 'draft' | 'submitted';
+  updatedAt?: string;
 };
 
 export type ViolationSeverity = 'block' | 'fix';

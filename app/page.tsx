@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { itemLabel } from '@/lib/checklist';
 import { getInspections, putInspection, seedIfEmpty } from '@/lib/db';
+import { startAutoSync } from '@/lib/sync';
 import { countDefects, formatDate, formatTime } from '@/lib/format';
 import type { Inspection } from '@/lib/types';
 
@@ -71,6 +72,7 @@ export default function Dashboard() {
       await seedIfEmpty();
       setInspections(await getInspections());
     })();
+    return startAutoSync();
   }, []);
 
   const state = inspections ? fleetState(inspections) : null;

@@ -30,6 +30,23 @@ const TABS = [
     ),
   },
   {
+    href: '/board',
+    label: 'Fleet',
+    icon: (
+      <svg width="21" height="21" viewBox="0 0 21 21" fill="none" aria-hidden>
+        <path
+          d="M2.5 13.5v-4l2-4h7v8M11.5 6.5h4l3 3.5v3.5h-2M2.5 13.5h2m7 0h4"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <circle cx="6.5" cy="15" r="1.8" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="15.5" cy="15" r="1.8" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    ),
+  },
+  {
     href: '/reports',
     label: 'Reports',
     icon: (

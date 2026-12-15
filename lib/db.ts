@@ -2,9 +2,10 @@ import { SEED_VEHICLES } from './checklist';
 import type { Inspection, Vehicle } from './types';
 
 const DB_NAME = 'en-route';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const VEHICLES = 'vehicles';
 const INSPECTIONS = 'inspections';
+const OUTBOX = 'outbox';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -16,6 +17,9 @@ function openDb(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(INSPECTIONS)) {
         db.createObjectStore(INSPECTIONS, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(OUTBOX)) {
+        db.createObjectStore(OUTBOX, { keyPath: 'id' });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -65,7 +69,10 @@ export async function getInspection(id: string): Promise<Inspection | undefined>
 }
 
 export async function putInspection(inspection: Inspection): Promise<void> {
-  await withStore(INSPECTIONS, 'readwrite', (s) => s.put(inspection));
+  const stamped: Inspection = { ...inspection, updatedAt: new Date().toISOString() };
+  await withStore(INSPECTIONS, 'readwrite', (s) => s.put(stamped));
+  const { queueSync } = await import('./sync');
+  await queueSync(stamped.id);
 }
 
 export async function latestSubmittedBefore(
