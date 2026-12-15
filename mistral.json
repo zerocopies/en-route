@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "kind": "app",
+  "name": "en-route",
+  "modules": [
+    {
+      "type": "app",
+      "name": "web",
+      "path": ".",
+      "routes": [
+        {
+          "path": "/"
+        }
+      ],
+      "port": 3000,
+      "serve": "static",
+      "runtime": "node",
+      "build": {
+        "context": ".",
+        "dockerfile": "Dockerfile",
+        "target": "runtime"
+      },
+      "dev": {
+        "startCommand": "npm run dev"
+      },
+      "deploy": {
+        "startCommand": "node server.js"
+      }
+    }
+  ]
+}
