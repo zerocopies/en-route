@@ -62,7 +62,7 @@ export function evaluate(
     });
   }
 
-  if (priorSubmitted) {
+  if (priorSubmitted && priorSubmitted.id !== inspection.id) {
     const priorOpen = priorSubmitted.items.filter(
       (i) => i.status === 'defect' && i.severity === 'serious' && !i.repaired,
     );
