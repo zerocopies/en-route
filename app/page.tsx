@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { itemLabel } from '@/lib/checklist';
-import { getInspections, putInspection, seedIfEmpty } from '@/lib/db';
+import { getInspections, seedIfEmpty } from '@/lib/db';
 import { startAutoSync } from '@/lib/sync';
+import { clearSession, getSession, type Session } from '@/lib/auth';
 import { countDefects, formatDate, formatTime } from '@/lib/format';
 import type { Inspection } from '@/lib/types';
 
@@ -65,15 +67,23 @@ function fleetState(inspections: Inspection[]): FleetState {
 }
 
 export default function Dashboard() {
+  const router = useRouter();
   const [inspections, setInspections] = useState<Inspection[] | null>(null);
+  const [session, setSessionState] = useState<Session | null>(null);
 
   useEffect(() => {
     (async () => {
       await seedIfEmpty();
       setInspections(await getInspections());
     })();
+    setSessionState(getSession());
     return startAutoSync();
   }, []);
+
+  function signOut() {
+    clearSession();
+    router.replace('/login');
+  }
 
   const state = inspections ? fleetState(inspections) : null;
   const recent = inspections?.slice(0, 5) ?? [];
@@ -99,7 +109,13 @@ export default function Dashboard() {
           </svg>
           En Route
         </div>
-        <span className="t-caption t-num">{formatDate(new Date().toISOString())}</span>
+        {session ? (
+          <button className="chip chip-neutral" onClick={signOut}>
+            {session.name} {'\u00b7'} Sign out
+          </button>
+        ) : (
+          <span className="t-caption t-num">{formatDate(new Date().toISOString())}</span>
+        )}
       </header>
 
       {state && (

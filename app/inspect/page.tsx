@@ -5,9 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ALL_ITEMS, CHECKLIST } from '@/lib/checklist';
 import { getVehicles, putInspection, seedIfEmpty } from '@/lib/db';
 import { compressPhoto } from '@/lib/photo';
+import { getSession } from '@/lib/auth';
 import type { Inspection, InspectionItem, ItemStatus, Severity, Vehicle } from '@/lib/types';
-
-const DRIVER_KEY = 'en-route.driver';
 
 function newId(): string {
   return crypto.randomUUID();
@@ -30,7 +29,8 @@ export default function Inspect() {
       await seedIfEmpty();
       setVehicles(await getVehicles());
     })();
-    setDriver(localStorage.getItem(DRIVER_KEY) ?? '');
+    const session = getSession();
+    if (session) setDriver(session.name);
   }, []);
 
   const answered = ALL_ITEMS.filter((i) => items[i.id]?.status).length;
@@ -74,7 +74,6 @@ export default function Inspect() {
   }
 
   function startChecklist() {
-    localStorage.setItem(DRIVER_KEY, driver.trim());
     setPhase('checklist');
     window.scrollTo({ top: 0 });
   }
@@ -106,10 +105,11 @@ export default function Inspect() {
             <input
               id="driver"
               className="input"
-              placeholder="Full name"
               value={driver}
               onChange={(e) => setDriver(e.target.value)}
-              autoComplete="name"
+              readOnly
+              aria-readonly="true"
+              style={{ background: 'var(--surface-2)' }}
             />
           </div>
 

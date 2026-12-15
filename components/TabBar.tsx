@@ -65,7 +65,7 @@ const TABS = [
 
 export default function TabBar() {
   const pathname = usePathname();
-  if (pathname.startsWith('/report/')) return null;
+  if (pathname.startsWith('/report/') || pathname.startsWith('/login')) return null;
 
   return (
     <nav className="tabbar" aria-label="Main">

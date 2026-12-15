@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { getInspection, getInspections, latestSubmittedBefore, putInspection } from '@/lib/db';
 import { evaluate, hasBlockers } from '@/lib/rules';
 import { itemLabel } from '@/lib/checklist';
+import { getSession } from '@/lib/auth';
 import type { Inspection, InspectionItem, Violation } from '@/lib/types';
 
 export default function Review() {
@@ -19,6 +20,8 @@ export default function Review() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    const session = getSession();
+    if (session) setSignature(session.name);
     (async () => {
       const insp = await getInspection(params.id);
       if (!insp) return;
