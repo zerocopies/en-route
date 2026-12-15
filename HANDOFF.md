@@ -1,4 +1,4 @@
-# RoadRunner — Handoff
+# En Route — Handoff
 
 Date: 2025-12-15. Session: Vibe Code (Mistral), GitHub App identity: `zerocopies`.
 
@@ -30,7 +30,7 @@ but has no write permission there. Fix (user action):
 
 ## Agreed product decisions
 
-- Product: DVIR compliance agent for trucking fleets.
+- Product: DVIR compliance agent for trucking fleets, project name **En Route**, delivered at `zerocopies/en-route` (moved from `glitch-machine420/roadrunner`, which lacks write access for this session).
 - Vertical: trucking (FMCSA 49 CFR §396.11 driver vehicle inspection reports, §396.13 repairs/certification).
 - Shape: Next.js PWA (TypeScript), offline-first.
 - Delivery: `main` gets a minimal first commit (README); MVP goes on a `vibe/dvir-mvp-*` branch with a draft PR against `main`.
