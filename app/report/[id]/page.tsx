@@ -6,12 +6,15 @@ import { useEffect, useState } from 'react';
 import { CHECKLIST, itemLabel } from '@/lib/checklist';
 import { getInspection } from '@/lib/db';
 import { formatDateTime, reportId } from '@/lib/format';
+import { buildReportPdf } from '@/lib/pdf';
 import type { Inspection } from '@/lib/types';
 
 export default function ReportPage() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const [inspection, setInspection] = useState<Inspection | null>(null);
+  const [busy, setBusy] = useState<'share' | 'download' | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   useEffect(() => {
     getInspection(params.id).then((insp) => {
@@ -28,6 +31,38 @@ export default function ReportPage() {
     );
   }
 
+  async function withPdf(action: 'share' | 'download') {
+    if (!inspection) return;
+    setBusy(action);
+    setPdfError(null);
+    try {
+      const id = reportId(inspection);
+      const blob = await buildReportPdf(inspection, id);
+      const file = new File([blob], `${id}.pdf`, { type: 'application/pdf' });
+
+      if (action === 'share' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `DVIR ${id}`,
+          text: `Driver vehicle inspection report for ${inspection.vehicleIds.join(' + ')} - ${inspection.driver}`,
+        });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = file.name;
+        anchor.click();
+        URL.revokeObjectURL(url);
+      }
+    } catch (err) {
+      if (!(err instanceof DOMException && err.name === 'AbortError')) {
+        setPdfError('Could not prepare the PDF. Try again.');
+      }
+    } finally {
+      setBusy(null);
+    }
+  }
+
   const statusOf = (itemId: string) => inspection.items.find((i) => i.itemId === itemId);
 
   return (
@@ -39,19 +74,44 @@ export default function ReportPage() {
           </svg>
           Reports
         </Link>
-        <button className="chip chip-neutral" onClick={() => window.print()}>
-          Print / PDF
-        </button>
+        <div className="row" style={{ gap: 8 }}>
+          <button
+            className="chip chip-neutral"
+            disabled={busy !== null}
+            onClick={() => void withPdf('download')}
+          >
+            {busy === 'download' ? 'Saving\u2026' : 'Download'}
+          </button>
+          <button
+            className="chip chip-good"
+            disabled={busy !== null}
+            onClick={() => void withPdf('share')}
+          >
+            {busy === 'share' ? 'Preparing\u2026' : 'Share'}
+          </button>
+          <button className="chip chip-neutral" onClick={() => window.print()}>
+            Print
+          </button>
+        </div>
       </div>
+      {pdfError && (
+        <p className="t-caption no-print" style={{ color: 'var(--bad)', marginTop: 8 }}>
+          {pdfError}
+        </p>
+      )}
+      <p className="t-caption no-print" style={{ marginTop: 8 }}>
+        Downloads save to your device{'\u2019'}s Downloads folder as DVIR-{'<'}id{'>'}.pdf; Share opens
+        WhatsApp, email, or any installed app.
+      </p>
 
       <section className="report-head" style={{ marginTop: 20 }}>
         <div>
           <div className="wordmark" style={{ fontSize: 15 }}>
             <svg width="20" height="20" viewBox="0 0 512 512" aria-hidden>
-              <rect width="512" height="512" rx="112" fill="#1a1b1f" />
-              <path d="M120 388 236 124" stroke="#cf4b1c" strokeWidth="44" strokeLinecap="round" />
+              <rect width="512" height="512" rx="112" fill="#3b7bf0" />
+              <path d="M120 388 236 124" stroke="#15171c" strokeWidth="44" strokeLinecap="round" />
               <path d="M236 124h112" stroke="#f6f5f1" strokeWidth="44" strokeLinecap="round" />
-              <circle cx="348" cy="124" r="30" fill="#cf4b1c" />
+              <circle cx="348" cy="124" r="30" fill="#ffffff" />
             </svg>
             EN ROUTE
           </div>

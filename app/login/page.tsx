@@ -29,10 +29,10 @@ export default function Login() {
       <header className="page-head" style={{ paddingTop: 48 }}>
         <div className="wordmark">
           <svg width="22" height="22" viewBox="0 0 512 512" aria-hidden>
-            <rect width="512" height="512" rx="112" fill="#1a1b1f" />
-            <path d="M120 388 236 124" stroke="#cf4b1c" strokeWidth="44" strokeLinecap="round" />
+            <rect width="512" height="512" rx="112" fill="#3b7bf0" />
+            <path d="M120 388 236 124" stroke="#15171c" strokeWidth="44" strokeLinecap="round" />
             <path d="M236 124h112" stroke="#f6f5f1" strokeWidth="44" strokeLinecap="round" />
-            <circle cx="348" cy="124" r="30" fill="#cf4b1c" />
+            <circle cx="348" cy="124" r="30" fill="#ffffff" />
           </svg>
           En Route
         </div>

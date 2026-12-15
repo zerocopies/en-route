@@ -9,6 +9,7 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "jspdf": "^4.2.1",
     "next": "^15.5.4",
     "react": "19.0.0",
     "react-dom": "19.0.0"

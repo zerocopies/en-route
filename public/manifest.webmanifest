@@ -4,8 +4,8 @@
   "description": "Offline-first driver vehicle inspection reports with FMCSA compliance checks.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f5f1",
-  "theme_color": "#f6f5f1",
+  "background_color": "#15171c",
+  "theme_color": "#15171c",
   "icons": [
     {
       "src": "/icon.svg",
