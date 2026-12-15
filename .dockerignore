@@ -1,0 +1,8 @@
+.git
+node_modules
+.next
+*.log
+.env
+.env.*
+!.env.example
+HANDOFF.md
