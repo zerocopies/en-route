@@ -106,6 +106,20 @@ export default function ReportPage() {
                       <td style={{ width: '14%', fontWeight: 620 }}>{label}</td>
                       <td className="t-caption" style={{ width: '24%' }}>
                         {state?.status === 'defect' ? state.note : ''}
+                        {state?.photoData && (
+                          <img
+                            src={state.photoData}
+                            alt={`Defect on ${item.label}`}
+                            style={{
+                              marginTop: 6,
+                              width: '100%',
+                              maxHeight: 120,
+                              objectFit: 'cover',
+                              borderRadius: 6,
+                              border: '1px solid var(--line-strong)',
+                            }}
+                          />
+                        )}
                       </td>
                     </tr>
                   );

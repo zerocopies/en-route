@@ -147,6 +147,20 @@ export default function Review() {
                     </span>
                   </div>
                   {item.note && <p className="t-sub" style={{ marginTop: 4 }}>{item.note}</p>}
+                  {item.photoData && (
+                    <img
+                      src={item.photoData}
+                      alt={`Defect on ${itemLabel(item.itemId)}`}
+                      style={{
+                        marginTop: 8,
+                        width: '100%',
+                        maxHeight: 180,
+                        objectFit: 'cover',
+                        borderRadius: 10,
+                        border: '1px solid var(--line-strong)',
+                      }}
+                    />
+                  )}
                   {item.repaired && item.repairCertifiedBy && (
                     <p className="t-caption" style={{ marginTop: 4 }}>
                       Repair certified by {item.repairCertifiedBy} {'\u00b7'} 49 CFR {'\u00a7'}396.11(c)(2)

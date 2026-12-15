@@ -16,6 +16,7 @@ export type InspectionItem = {
   severity?: Severity;
   repaired?: boolean;
   repairCertifiedBy?: string;
+  photoData?: string;
 };
 
 export type Inspection = {

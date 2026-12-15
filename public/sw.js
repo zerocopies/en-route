@@ -1,4 +1,4 @@
-const CACHE = 'en-route-v1';
+const CACHE = 'en-route-v2';
 const SHELL = ['/', '/inspect', '/reports', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
